@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MotoSeek | Live Bike Database</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=Syncopate:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- External CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- NAV -->
+    <nav>
+        <div class="container nav-inner">
+            <div class="logo">Moto<span class="accent">Seek</span></div>
+            <div class="nav-links">
+                <a href="#" class="nav-link" onclick="app.loadTab('home')">Home</a>
+                <a href="#" class="nav-link" onclick="app.loadTab('latest')">Latest</a>
+                <a href="#" class="nav-link" onclick="app.loadTab('popular')">Popular</a>
+                <button class="api-status-btn" onclick="app.toggleSettings()" id="api-btn">
+                    <i class="fas fa-key"></i> <span id="api-status-text">Demo Mode</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SETTINGS MODAL -->
+    <div class="settings-overlay" id="settings-modal">
+        <div class="settings-box">
+            <h3>Database Settings</h3>
+            <p style="font-size: 12px; color: #888; margin: 10px 0;">Enter your API-Ninjas Key to enable Live Global Search. Without a key, the app runs in Demo Mode with limited data.</p>
+            <input type="text" id="api-key-input" class="settings-input" placeholder="Enter API Key...">
+            <div style="display:flex; justify-content: flex-end; gap: 10px;">
+                <button class="view-btn" style="background: transparent; color: white; border: 1px solid white;" onclick="app.toggleSettings()">Cancel</button>
+                <button class="view-btn" onclick="app.saveKey()">Save & Connect</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HERO -->
+    <section class="container hero" id="home">
+        <div class="hero-bg-text">RIDE FREE</div>
+        <div class="hero-content">
+            <span class="section-subtitle">Global Database</span>
+            <h1>Discover Every Machine.</h1>
+            <p>Search over 20,000+ motorcycles. Enter any model below to fetch live specs from the public database.</p>
+            
+            <div class="search-bar-hero">
+                <input type="text" class="search-input" id="hero-search" placeholder="Type a model (e.g. Ducati Panigale)...">
+                <button class="search-btn" onclick="app.handleSearch()"><i class="fas fa-arrow-right"></i></button>
+            </div>
+        </div>
+        <div class="hero-image">
+            <img id="hero-img-el" src="" alt="Hero Bike" class="bike-svg" style="transform: scaleX(-1);">
+        </div>
+    </section>
+
+    <!-- MAIN GRID CONTAINER -->
+    <section class="container" id="grid-section" style="padding-top: 50px;">
+        <div class="section-header">
+            <div>
+                <span class="section-subtitle" id="grid-subtitle">Browse</span>
+                <h2 class="section-title" id="grid-title">Featured Bikes</h2>
+            </div>
+            <div id="loader" style="display:none; color: var(--accent);"><i class="fas fa-circle-notch fa-spin fa-2x"></i></div>
+        </div>
+        <div class="bike-grid" id="main-grid">
+            <!-- Injected via JS -->
+        </div>
+    </section>
+
+    <!-- DETAIL MODAL -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="app.closeModal()"><i class="fas fa-times"></i></button>
+            
+            <div class="modal-left">
+                <img id="m-image" src="" alt="">
+            </div>
+            
+            <div class="modal-right">
+                <span class="modal-brand" id="m-brand">Brand</span>
+                <h2 class="modal-title" id="m-title">Model Name</h2>
+                <span class="modal-price" id="m-price">RM --</span>
+                
+                <p style="color: #aaa; margin-bottom: 30px;" id="m-desc">Description goes here.</p>
+
+                <div class="spec-grid">
+                    <div class="modal-spec-box">
+                        <span class="modal-spec-label">Engine</span>
+                        <span class="modal-spec-val" id="m-engine">--</span>
+                    </div>
+                    <div class="modal-spec-box">
+                        <span class="modal-spec-label">Power</span>
+                        <span class="modal-spec-val" id="m-power">--</span>
+                    </div>
+                    <div class="modal-spec-box">
+                        <span class="modal-spec-label">Weight</span>
+                        <span class="modal-spec-val" id="m-weight">--</span>
+                    </div>
+                    <div class="modal-spec-box">
+                        <span class="modal-spec-label">Top Speed</span>
+                        <span class="modal-spec-val" id="m-speed">--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- External JS -->
+    <script src="script.js"></script>
+</body>
+</html>
