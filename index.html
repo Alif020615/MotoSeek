@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MotoSeek | Live Bike Database</title>
+    <title>MotoSeek | Premium Live Bike Database</title>
     
     <!-- Fonts & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=Syncopate:wght@700&display=swap" rel="stylesheet">
@@ -17,13 +17,13 @@
     <!-- NAV -->
     <nav>
         <div class="container nav-inner">
-            <div class="logo">Moto<span class="accent">Seek</span></div>
+            <div class="logo" onclick="App.loadTab('home')">Moto<span class="accent">Seek</span></div>
             <div class="nav-links">
-                <a href="#" class="nav-link" onclick="app.loadTab('home')">Home</a>
-                <a href="#" class="nav-link" onclick="app.loadTab('latest')">Latest</a>
-                <a href="#" class="nav-link" onclick="app.loadTab('popular')">Popular</a>
-                <button class="api-status-btn" onclick="app.toggleSettings()" id="api-btn">
-                    <i class="fas fa-key"></i> <span id="api-status-text">Demo Mode</span>
+                <a href="#" class="nav-link" onclick="App.loadTab('home')">Home</a>
+                <a href="#" class="nav-link" onclick="App.loadTab('latest')">Latest</a>
+                <a href="#" class="nav-link" onclick="App.loadTab('popular')">Popular</a>
+                <button class="api-status-btn" onclick="App.toggleSettings()" id="api-btn">
+                    <i class="fas fa-key"></i> <span id="api-status-text">Standard Wiki Mode</span>
                 </button>
             </div>
         </div>
@@ -33,11 +33,14 @@
     <div class="settings-overlay" id="settings-modal">
         <div class="settings-box">
             <h3>Database Settings</h3>
-            <p style="font-size: 12px; color: #888; margin: 10px 0;">Enter your API-Ninjas Key to enable Live Global Search. Without a key, the app runs in Demo Mode with limited data.</p>
-            <input type="text" id="api-key-input" class="settings-input" placeholder="Enter API Key...">
+            <p style="font-size: 12.5px; color: #888; margin: 15px 0; line-height:1.5;">
+                MotoSeek operates in <strong>Standard Wiki Mode</strong> (Keyless) by default, parsing global Wikipedia records. 
+                If you have an <strong>API-Ninjas Key</strong>, enter it below to switch to the raw engineering specification database.
+            </p>
+            <input type="text" id="api-key-input" class="settings-input" placeholder="Enter API-Ninjas Key...">
             <div style="display:flex; justify-content: flex-end; gap: 10px;">
-                <button class="view-btn" style="background: transparent; color: white; border: 1px solid white;" onclick="app.toggleSettings()">Cancel</button>
-                <button class="view-btn" onclick="app.saveKey()">Save & Connect</button>
+                <button class="compare-action-btn secondary" onclick="App.toggleSettings()">Cancel</button>
+                <button class="compare-action-btn primary" onclick="App.saveKey()">Save & Sync</button>
             </div>
         </div>
     </div>
@@ -46,41 +49,114 @@
     <section class="container hero" id="home">
         <div class="hero-bg-text">RIDE FREE</div>
         <div class="hero-content">
-            <span class="section-subtitle">Global Database</span>
+            <span class="section-subtitle">Global Live Pipeline</span>
             <h1>Discover Every Machine.</h1>
-            <p>Search over 20,000+ motorcycles. Enter any model below to fetch live specs from the public database.</p>
+            <p>Explore technical profiles of over 20,000+ motorcycles. Enter any model below to search and compile real-time specifications from the global public database.</p>
             
             <div class="search-bar-hero">
-                <input type="text" class="search-input" id="hero-search" placeholder="Type a model (e.g. Ducati Panigale)...">
-                <button class="search-btn" onclick="app.handleSearch()"><i class="fas fa-arrow-right"></i></button>
+                <input type="text" class="search-input" id="hero-search" placeholder="Type a machine (e.g. Ducati Panigale, Ninja H2, Hayabusa)...">
+                <button class="search-btn" onclick="App.handleSearch()"><i class="fas fa-arrow-right"></i></button>
             </div>
         </div>
         <div class="hero-image">
-            <img id="hero-img-el" src="" alt="Hero Bike" class="bike-svg" style="transform: scaleX(-1);">
+            <img id="hero-img-el" src="" alt="Hero Bike" class="bike-svg">
         </div>
     </section>
 
-    <!-- MAIN GRID CONTAINER -->
-    <section class="container" id="grid-section" style="padding-top: 50px;">
+    <!-- CONTROL PANEL (FILTERS & SORTS) -->
+    <section class="container" id="grid-section" style="padding-top: 20px;">
         <div class="section-header">
             <div>
                 <span class="section-subtitle" id="grid-subtitle">Browse</span>
-                <h2 class="section-title" id="grid-title">Featured Bikes</h2>
+                <h2 class="section-title" id="grid-title">Featured Machinery</h2>
             </div>
-            <div id="loader" style="display:none; color: var(--accent);"><i class="fas fa-circle-notch fa-spin fa-2x"></i></div>
+            <div id="loader" style="display:none; color: var(--accent);">
+                <i class="fas fa-circle-notch fa-spin fa-2x"></i>
+            </div>
         </div>
+
+        <div class="control-panel">
+            <!-- Category Filter Tabs -->
+            <div class="filter-group">
+                <span class="filter-label">Category:</span>
+                <button class="filter-btn active" data-type="all" onclick="App.setFilterType('all', this)">All Types</button>
+                <button class="filter-btn" data-type="superbike" onclick="App.setFilterType('superbike', this)">Superbike</button>
+                <button class="filter-btn" data-type="naked" onclick="App.setFilterType('naked', this)">Naked</button>
+                <button class="filter-btn" data-type="cruiser" onclick="App.setFilterType('cruiser', this)">Cruiser</button>
+                <button class="filter-btn" data-type="adventure" onclick="App.setFilterType('adventure', this)">Adventure</button>
+                <button class="filter-btn" data-type="hypersport" onclick="App.setFilterType('hypersport', this)">Hypersport</button>
+            </div>
+
+            <!-- Brand and Sort Selects -->
+            <div class="filter-group">
+                <div class="select-wrapper">
+                    <select id="filter-brand" class="custom-select">
+                        <option value="all">All Brands</option>
+                        <!-- Loaded dynamically via JavaScript -->
+                    </select>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+
+                <div class="select-wrapper">
+                    <select id="sort-by" class="custom-select">
+                        <option value="name-asc">Sort: A - Z</option>
+                        <option value="name-desc">Sort: Z - A</option>
+                        <option value="power-desc">Max Power (High - Low)</option>
+                        <option value="power-asc">Max Power (Low - High)</option>
+                        <option value="displacement-desc">Engine Size (Large - Small)</option>
+                        <option value="displacement-asc">Engine Size (Small - Large)</option>
+                        <option value="weight-asc">Weight (Lightest First)</option>
+                        <option value="weight-desc">Weight (Heaviest First)</option>
+                    </select>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN BIKE GRID -->
         <div class="bike-grid" id="main-grid">
-            <!-- Injected via JS -->
+            <!-- Injected via script.js -->
         </div>
     </section>
 
-    <!-- DETAIL MODAL -->
+    <!-- FLOATING COMPARISON DRAWER -->
+    <div class="compare-drawer" id="compare-drawer">
+        <div class="container compare-drawer-inner">
+            <div class="compare-items-list">
+                <span class="compare-drawer-title"><i class="fas fa-balance-scale" style="margin-right:8px; color:var(--accent-blue);"></i> Compare:</span>
+                <div id="compare-items-container" style="display:flex; gap:12px;">
+                    <!-- Thumbnails injected via JS -->
+                </div>
+            </div>
+            <div class="compare-drawer-actions">
+                <button class="compare-action-btn secondary" onclick="CompareService.clear()">Reset</button>
+                <button class="compare-action-btn primary" onclick="CompareService.showComparison()">Compare Specifications</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDE-BY-SIDE COMPARISON MODAL -->
+    <div class="comp-overlay" id="compare-overlay">
+        <div class="comp-content">
+            <button class="comp-close" onclick="CompareService.closeComparison()"><i class="fas fa-times"></i></button>
+            <div class="comp-header">
+                <span class="section-subtitle">Spec Showdown</span>
+                <h2 class="comp-title">Side-By-Side Comparison</h2>
+            </div>
+            
+            <div class="comp-grid-table" id="compare-table">
+                <!-- Comparison grid columns injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- DETAIL SPECIFICATION MODAL -->
     <div class="modal-overlay" id="modal">
         <div class="modal-content">
-            <button class="modal-close" onclick="app.closeModal()"><i class="fas fa-times"></i></button>
+            <button class="modal-close" onclick="App.closeModal()"><i class="fas fa-times"></i></button>
             
             <div class="modal-left">
-                <img id="m-image" src="" alt="">
+                <img id="m-image" src="" alt="Motorcycle Detail Page">
             </div>
             
             <div class="modal-right">
@@ -88,29 +164,38 @@
                 <h2 class="modal-title" id="m-title">Model Name</h2>
                 <span class="modal-price" id="m-price">RM --</span>
                 
-                <p style="color: #aaa; margin-bottom: 30px;" id="m-desc">Description goes here.</p>
+                <p class="modal-desc" id="m-desc">Description goes here.</p>
 
                 <div class="spec-grid">
                     <div class="modal-spec-box">
-                        <span class="modal-spec-label">Engine</span>
+                        <span class="modal-spec-label"><i class="fas fa-cogs" style="margin-right:6px;"></i> Engine displacement</span>
                         <span class="modal-spec-val" id="m-engine">--</span>
                     </div>
                     <div class="modal-spec-box">
-                        <span class="modal-spec-label">Power</span>
+                        <span class="modal-spec-label"><i class="fas fa-bolt" style="margin-right:6px;"></i> Horsepower</span>
                         <span class="modal-spec-val" id="m-power">--</span>
                     </div>
                     <div class="modal-spec-box">
-                        <span class="modal-spec-label">Weight</span>
+                        <span class="modal-spec-label"><i class="fas fa-weight-hanging" style="margin-right:6px;"></i> Curb Weight</span>
                         <span class="modal-spec-val" id="m-weight">--</span>
                     </div>
                     <div class="modal-spec-box">
-                        <span class="modal-spec-label">Top Speed</span>
+                        <span class="modal-spec-label"><i class="fas fa-tachometer-alt" style="margin-right:6px;"></i> Top Speed</span>
                         <span class="modal-spec-val" id="m-speed">--</span>
                     </div>
                 </div>
+                
+                <!-- actions button list will be appended via JS (View Wiki, Compare) -->
             </div>
         </div>
     </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 MotoSeek Database. Engineered with Carbon & Steel.</p>
+        </div>
+    </footer>
 
     <!-- External JS -->
     <script src="script.js"></script>
